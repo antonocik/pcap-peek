@@ -1,0 +1,8 @@
+[package]
+name = "pcap-peek"
+version = "0.1.0"
+edition = "2021"
+description = "Read a pcap capture: global header, packets, Ethernet/IP/TCP/UDP decoding and a protocol summary."
+license = "MIT"
+
+[dependencies]
