@@ -74,7 +74,10 @@ fn lists_packets_with_flows() {
     let path = write_capture("list", &[tcp_frame(51000, 443, 0x02)]);
     let (stdout, _, code) = run(&[path.to_str().unwrap(), "--packets", "5"]);
     assert_eq!(code, 0);
-    assert!(stdout.contains("10.0.0.1:51000 -> 10.0.0.2:443"), "got: {stdout}");
+    assert!(
+        stdout.contains("10.0.0.1:51000 -> 10.0.0.2:443"),
+        "got: {stdout}"
+    );
     assert!(stdout.contains("flags [S]"), "got: {stdout}");
     assert!(stdout.contains("1700000000.500000"), "got: {stdout}");
     std::fs::remove_file(path).ok();

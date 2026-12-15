@@ -52,7 +52,9 @@ pub struct Capture {
 }
 
 pub fn parse(bytes: &[u8]) -> Result<Capture, String> {
-    let magic = bytes.get(0..4).ok_or("file is shorter than a pcap header")?;
+    let magic = bytes
+        .get(0..4)
+        .ok_or("file is shorter than a pcap header")?;
     let order = match magic {
         [0xd4, 0xc3, 0xb2, 0xa1] => Order::LittleMicro,
         [0xa1, 0xb2, 0xc3, 0xd4] => Order::BigMicro,
@@ -76,14 +78,23 @@ pub fn parse(bytes: &[u8]) -> Result<Capture, String> {
 
     while cursor + 16 <= bytes.len() {
         let seconds = order.u32(bytes, cursor).ok_or("truncated packet header")?;
-        let fraction = order.u32(bytes, cursor + 4).ok_or("truncated packet header")?;
-        let captured_len = order.u32(bytes, cursor + 8).ok_or("truncated packet header")?;
-        let original_len = order.u32(bytes, cursor + 12).ok_or("truncated packet header")?;
+        let fraction = order
+            .u32(bytes, cursor + 4)
+            .ok_or("truncated packet header")?;
+        let captured_len = order
+            .u32(bytes, cursor + 8)
+            .ok_or("truncated packet header")?;
+        let original_len = order
+            .u32(bytes, cursor + 12)
+            .ok_or("truncated packet header")?;
         let start = cursor + 16;
         let end = start + captured_len as usize;
 
         // A capture cut mid-packet is common; keep what is there and stop.
-        let data = bytes.get(start..end).unwrap_or(&bytes[start.min(bytes.len())..]).to_vec();
+        let data = bytes
+            .get(start..end)
+            .unwrap_or(&bytes[start.min(bytes.len())..])
+            .to_vec();
         packets.push(Packet {
             index: packets.len(),
             seconds,
@@ -99,7 +110,13 @@ pub fn parse(bytes: &[u8]) -> Result<Capture, String> {
         cursor = end;
     }
 
-    Ok(Capture { order, version, snaplen, linktype, packets })
+    Ok(Capture {
+        order,
+        version,
+        snaplen,
+        linktype,
+        packets,
+    })
 }
 
 /// The decoded view of one packet, as far as we can follow it.
@@ -351,7 +368,10 @@ pub fn format_ipv6(bytes: &[u8]) -> String {
             .join(":");
     }
 
-    let head: Vec<String> = groups[..best_start].iter().map(|g| format!("{g:x}")).collect();
+    let head: Vec<String> = groups[..best_start]
+        .iter()
+        .map(|g| format!("{g:x}"))
+        .collect();
     let tail: Vec<String> = groups[best_start + best_len..]
         .iter()
         .map(|g| format!("{g:x}"))
@@ -531,8 +551,10 @@ mod tests {
         frame[12..14].copy_from_slice(&0x86ddu16.to_be_bytes());
         frame[14] = 0x60;
         frame[20] = 6; // next header TCP
-        frame[22..38].copy_from_slice(&[0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
-        frame[38..54].copy_from_slice(&[0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);
+        frame[22..38]
+            .copy_from_slice(&[0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]);
+        frame[38..54]
+            .copy_from_slice(&[0x20, 0x01, 0x0d, 0xb8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2]);
         frame[54..56].copy_from_slice(&1234u16.to_be_bytes());
         frame[56..58].copy_from_slice(&80u16.to_be_bytes());
         frame[66] = 0x50;
@@ -581,7 +603,10 @@ mod tests {
 
     #[test]
     fn mac_and_address_formatting() {
-        assert_eq!(format_mac(&[0x00, 0x1a, 0x2b, 0x3c, 0x4d, 0x5e]), "00:1a:2b:3c:4d:5e");
+        assert_eq!(
+            format_mac(&[0x00, 0x1a, 0x2b, 0x3c, 0x4d, 0x5e]),
+            "00:1a:2b:3c:4d:5e"
+        );
         assert_eq!(ipv4_address(&[192, 168, 0, 1]), "192.168.0.1");
     }
 

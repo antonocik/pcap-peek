@@ -1,5 +1,7 @@
 # pcap-peek
 
+[![CI](https://github.com/antonocik/pcap-peek/actions/workflows/ci.yml/badge.svg)](https://github.com/antonocik/pcap-peek/actions/workflows/ci.yml)
+
 Read a pcap capture from the terminal: the global header, a per-packet view, and a
 summary of what is actually inside — no Wireshark, no dependencies.
 

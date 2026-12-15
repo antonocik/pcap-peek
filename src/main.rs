@@ -36,11 +36,14 @@ fn main() -> ExitCode {
     let mut index = 0;
     while index < args.len() {
         let value = |at: usize, flag: &str| -> Result<String, String> {
-            args.get(at + 1).cloned().ok_or_else(|| format!("{flag} needs a value"))
+            args.get(at + 1)
+                .cloned()
+                .ok_or_else(|| format!("{flag} needs a value"))
         };
         match args[index].as_str() {
             "--packets" | "--limit" => match value(index, "--packets").and_then(|raw| {
-                raw.parse().map_err(|_| "--packets needs a number".to_string())
+                raw.parse()
+                    .map_err(|_| "--packets needs a number".to_string())
             }) {
                 Ok(count) => {
                     list = count;
@@ -111,7 +114,11 @@ fn summary(path: &str, size: usize, capture: &Capture, flows: &[Option<Flow>]) {
     ));
     emit(&format!(
         "  timestamps {}",
-        if capture.order.is_nano() { "nanoseconds" } else { "microseconds" }
+        if capture.order.is_nano() {
+            "nanoseconds"
+        } else {
+            "microseconds"
+        }
     ));
     emit(&format!("  snaplen    {}", capture.snaplen));
     emit(&format!(
@@ -201,7 +208,11 @@ fn print_packets(capture: &Capture, flows: &[Option<Flow>], limit: usize, filter
 }
 
 fn print_json(path: &str, capture: &Capture, flows: &[Option<Flow>], limit: usize) {
-    let take = if limit == 0 { capture.packets.len() } else { limit };
+    let take = if limit == 0 {
+        capture.packets.len()
+    } else {
+        limit
+    };
     let rows: Vec<String> = capture
         .packets
         .iter()
